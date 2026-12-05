@@ -1,4 +1,5 @@
 using CityTransport.Entities;
+using CityTransport.Models;
 using Microsoft.EntityFrameworkCore;
 using Route = CityTransport.Entities.Route;
 
@@ -18,6 +19,9 @@ public class AppDbContext : DbContext
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<TicketValidation> TicketValidations => Set<TicketValidation>();
+    public DbSet<LoyaltyProgram> LoyaltyPrograms => Set<LoyaltyProgram>();
+    public DbSet<PromoCode> PromoCodes => Set<PromoCode>();
+    public DbSet<UserLoyaltyAccount> UserLoyaltyAccounts => Set<UserLoyaltyAccount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +67,12 @@ public class AppDbContext : DbContext
             .HasOne(o => o.Transaction)
             .WithOne(tr => tr.Order)
             .HasForeignKey<Transaction>(tr => tr.OrderId);
+
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.PromoCode)
+            .WithMany()
+            .HasForeignKey(o => o.PromoCodeId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // configure relationships for Shift
         modelBuilder.Entity<Shift>()
@@ -113,6 +123,38 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<TicketValidation>()
             .HasIndex(tv => tv.ScannedAt);
+
+        // LoyaltyProgram configuration
+        modelBuilder.Entity<LoyaltyProgram>()
+            .HasIndex(lp => lp.Type);
+
+        modelBuilder.Entity<LoyaltyProgram>()
+            .HasIndex(lp => lp.IsActive);
+
+        modelBuilder.Entity<LoyaltyProgram>()
+            .HasIndex(lp => new { lp.ValidFrom, lp.ValidTo });
+
+        modelBuilder.Entity<LoyaltyProgram>()
+            .HasMany(lp => lp.PromoCodes)
+            .WithOne(p => p.LoyaltyProgram)
+            .HasForeignKey(p => p.LoyaltyProgramId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // PromoCode configuration
+        modelBuilder.Entity<PromoCode>()
+            .HasIndex(p => p.Code)
+            .IsUnique();
+
+        modelBuilder.Entity<PromoCode>()
+            .HasIndex(p => p.IsActive);
+
+        modelBuilder.Entity<PromoCode>()
+            .HasIndex(p => new { p.ValidFrom, p.ValidTo });
+
+        // UserLoyaltyAccount configuration
+        modelBuilder.Entity<UserLoyaltyAccount>()
+            .HasIndex(ula => ula.UserId)
+            .IsUnique();
 
         //seed Data
         var route1Id = Guid.Parse("33333333-3333-3333-3333-333333333333");

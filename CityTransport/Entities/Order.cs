@@ -1,3 +1,6 @@
+using CityTransport.Models;
+using System.ComponentModel.DataAnnotations;
+
 namespace CityTransport.Entities;
 
 public enum OrderStatus
@@ -29,6 +32,18 @@ public class Order
 
     public int Quantity { get; set; } = 1;
     public decimal TotalAmount { get; set; }
+    /// <summary>
+    /// Original amount before discount was applied.
+    /// </summary>
+    public decimal OriginalAmount { get; set; }
+    /// <summary>
+    /// Discount amount applied to this order.
+    /// </summary>
+    public decimal DiscountAmount { get; set; }
+    public Guid? PromoCodeId { get; set; }
+    public PromoCode? PromoCode { get; set; }
+    [MaxLength(50)]
+    public string? AppliedPromoCode { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Online;
     public Guid? SoldByInspectorId { get; set; }

@@ -28,11 +28,24 @@ namespace CityTransport.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AppliedPromoCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("OriginalAmount")
+                        .HasColumnType("numeric");
+
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("PromoCodeId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
@@ -59,6 +72,8 @@ namespace CityTransport.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PromoCodeId");
 
                     b.HasIndex("RouteId");
 
@@ -392,6 +407,141 @@ namespace CityTransport.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("CityTransport.Models.LoyaltyProgram", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal?>("DiscountAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("DiscountPercent")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MinOrderAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("PointsPerRide")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RidesRequiredForFreeTicket")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Type");
+
+                    b.HasIndex("ValidFrom", "ValidTo");
+
+                    b.ToTable("LoyaltyPrograms");
+                });
+
+            modelBuilder.Entity("CityTransport.Models.PromoCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("DiscountAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("DiscountPercent")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("LoyaltyProgramId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MaxUsages")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("LoyaltyProgramId");
+
+                    b.HasIndex("ValidFrom", "ValidTo");
+
+                    b.ToTable("PromoCodes");
+                });
+
+            modelBuilder.Entity("CityTransport.Models.UserLoyaltyAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CompletedRidesCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PointsBalance")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserLoyaltyAccounts");
+                });
+
             modelBuilder.Entity("RouteTariff", b =>
                 {
                     b.Property<Guid>("RoutesId")
@@ -409,6 +559,11 @@ namespace CityTransport.Migrations
 
             modelBuilder.Entity("CityTransport.Entities.Order", b =>
                 {
+                    b.HasOne("CityTransport.Models.PromoCode", "PromoCode")
+                        .WithMany()
+                        .HasForeignKey("PromoCodeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("CityTransport.Entities.Route", "Route")
                         .WithMany()
                         .HasForeignKey("RouteId")
@@ -423,6 +578,8 @@ namespace CityTransport.Migrations
                     b.HasOne("CityTransport.Entities.User", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId");
+
+                    b.Navigation("PromoCode");
 
                     b.Navigation("Route");
 
@@ -529,6 +686,27 @@ namespace CityTransport.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("CityTransport.Models.PromoCode", b =>
+                {
+                    b.HasOne("CityTransport.Models.LoyaltyProgram", "LoyaltyProgram")
+                        .WithMany("PromoCodes")
+                        .HasForeignKey("LoyaltyProgramId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("LoyaltyProgram");
+                });
+
+            modelBuilder.Entity("CityTransport.Models.UserLoyaltyAccount", b =>
+                {
+                    b.HasOne("CityTransport.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("RouteTariff", b =>
                 {
                     b.HasOne("CityTransport.Entities.Route", null)
@@ -566,6 +744,11 @@ namespace CityTransport.Migrations
                     b.Navigation("Orders");
 
                     b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("CityTransport.Models.LoyaltyProgram", b =>
+                {
+                    b.Navigation("PromoCodes");
                 });
 #pragma warning restore 612, 618
         }

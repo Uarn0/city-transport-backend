@@ -1,5 +1,6 @@
 using CityTransport.Data;
 using CityTransport.DTOs.Purchases;
+using CityTransport.DTOs.Loyalty;
 using CityTransport.Entities;
 using CityTransport.Services;
 using CityTransport.Services.Payments;
@@ -66,7 +67,7 @@ public class PurchaseServiceMockTests : IDisposable
         _dbContext.Tariffs.Add(tariff);
         await _dbContext.SaveChangesAsync();
 
-        var service = new PurchaseService(_dbContext, mockPaymentGateway.Object);
+        var service = new PurchaseService(_dbContext, mockPaymentGateway.Object, new LoyaltyService(_dbContext));
 
         var request = new CreatePurchaseRequestDto
         {
@@ -99,7 +100,7 @@ public class PurchaseServiceMockTests : IDisposable
     {
         // Arrange
         var mockPaymentGateway = new Mock<IPaymentGateway>();
-        var service = new PurchaseService(_dbContext, mockPaymentGateway.Object);
+        var service = new PurchaseService(_dbContext, mockPaymentGateway.Object, new LoyaltyService(_dbContext));
 
         var request = new CreatePurchaseRequestDto
         {
@@ -140,7 +141,7 @@ public class PurchaseServiceMockTests : IDisposable
         _dbContext.Tariffs.Add(tariff);
         await _dbContext.SaveChangesAsync();
 
-        var service = new PurchaseService(_dbContext, stubPaymentGateway.Object);
+        var service = new PurchaseService(_dbContext, stubPaymentGateway.Object, new LoyaltyService(_dbContext));
 
         var request = new CreatePurchaseRequestDto
         {

@@ -67,6 +67,7 @@ builder.Services.AddScoped<IShiftService, ShiftService>();
 builder.Services.AddScoped<IConductorService, ConductorService>();
 builder.Services.AddScoped<IFinancialAnalyticsService, FinancialAnalyticsService>();
 builder.Services.AddScoped<IRidershipAnalyticsService, RidershipAnalyticsService>();
+builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
 
 builder.Services.Configure<CryptoSettings>(builder.Configuration.GetSection("CryptoSettings"));
 builder.Services.AddTransient<IQRCodeGeneratorService, QRCodeGeneratorService>();

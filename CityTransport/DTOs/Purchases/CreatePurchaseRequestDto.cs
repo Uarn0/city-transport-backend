@@ -14,4 +14,7 @@ public record CreatePurchaseRequestDto
 
     [Required(ErrorMessage = "Вкажіть платіжного провайдера")]
     public required string PaymentProvider { get; init; } = "Monobank";
+
+    [MaxLength(50)]
+    public string? PromoCode { get; init; }
 }

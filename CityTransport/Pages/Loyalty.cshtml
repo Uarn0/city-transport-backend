@@ -1,0 +1,62 @@
+﻿@page
+@model LoyaltyModel
+@{
+    ViewData["Title"] = "Програма лояльності";
+}
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="container-fluid py-4">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Програми лояльності</h6>
+                    <h3 class="card-text mb-0">@Model.Summary.TotalPrograms</h3>
+                    <small class="text-opacity-75">@Model.Summary.ActivePrograms активних (активні)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Промокоди</h6>
+                    <h3 class="card-text mb-0">@Model.Summary.TotalPromoCodes</h3>
+                    <small class="text-opacity-75">@Model.Summary.ActivePromoCodes активних</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Використань (використані?) промокодів</h6>
+                    <h3 class="card-text mb-0">@Model.Summary.TotalUsages</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Загальна знижка</h6>
+                    <h3 class="card-text mb-0">@Model.Summary.TotalDiscountsGiven.ToString("F2")</h3>
+                    <small class="text-opacity-75">UAH</small>
+                </div>
+            </div>
+        </div>
+    </div>
